@@ -1,0 +1,1656 @@
+{
+  "name": "Final VD 7 Clone Viral Reels with AI Avatar",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# 1. Clone Viral Instagram Reel Using Apify and ChatGPT\n\n- Sign up for OpenAI, setup billing, and create API key: https://platform.openai.com/api-keys\n- Update ChatGPT prompt for your niche/industry\n- Do NOT touch the Structured Output Parser!",
+        "height": 956,
+        "width": 1660,
+        "color": 5
+      },
+      "id": "ab813975-fcb3-4494-bfee-ea8aaa09db19",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1744,
+        1040
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3aa9ae5f-1e7c-4b4f-b15b-84751af34d04",
+              "name": "HeyGen_API",
+              "value": "PASTE_YOUR_HEYGEN_API_KEY_HERE",
+              "type": "string"
+            },
+            {
+              "id": "20962253-192b-416a-b2fe-05515b935730",
+              "name": "Avatar_ID",
+              "value": "0554cd38c9d64932955a98558f1901ff",
+              "type": "string"
+            },
+            {
+              "id": "bab82e8f-0131-4788-a143-03cef2d768c1",
+              "name": "Voice_ID",
+              "value": "3b04d053909f4e059f2d2efcb3f56232",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        1568
+      ],
+      "id": "9b4d999a-99eb-4a86-b44e-0253d933d1d4",
+      "name": "Setup"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "",
+              "leftValue": "={{ $('Approved').item.json.fields.BackgroundURL }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        1568
+      ],
+      "id": "288d31f5-9690-4b6d-a5f1-59efa7c599b1",
+      "name": "If Background"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Script\": \"string\",\n  \"Caption\": \"string\",\n  \"Overlay\": \"string\",\n  \"VideoAgent\": \"string\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        1648
+      ],
+      "id": "59392816-94f6-4129-bca3-9c29bfadbb6f",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1024,
+        1568
+      ],
+      "id": "2ed71322-8100-491d-b23e-d40a9b55401a",
+      "name": "Wait",
+      "webhookId": "3c4af834-1149-4720-bd98-8656358a5c72"
+    },
+    {
+      "parameters": {
+        "url": "https://api.heygen.com/v1/video_status.get",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "video_id",
+              "value": "={{ $('Merge').item.json.data.video_id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $('Setup').first().json.HeyGen_API }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1296,
+        1568
+      ],
+      "id": "d518f644-49e9-44ad-badb-f8c34a3ff47a",
+      "name": "Get Avatar Video",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "",
+              "leftValue": "={{ $('Download IG Reel').item.json.status }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1216,
+        1504
+      ],
+      "id": "1373252a-b8ef-4af6-b129-48186655a969",
+      "name": "Check Status"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "mediaUrl": "={{ $('Get Avatar Video').item.json.data.video_url }}"
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        1744,
+        1552
+      ],
+      "id": "4ad83889-6b2b-4c07-9e7f-e52a1c474256",
+      "name": "Upload media",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "blotatoApi": {
+          "id": "WdGVRqHkGe1sH0n4",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "accountId": {
+          "__rl": true,
+          "value": "12980",
+          "mode": "list",
+          "cachedResultName": "viktoriia_vimaxus",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/12980"
+        },
+        "postContentText": "={{ $('Approved').item.json.fields.Caption }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "options": {
+          "scheduledTime": "2025-12-07T20:00:00"
+        }
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        1056
+      ],
+      "id": "5209d131-3d5b-45a0-bf1d-26540dfe1737",
+      "name": "Instagram [BLOTATO]",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 2,
+      "credentials": {
+        "blotatoApi": {
+          "id": "WdGVRqHkGe1sH0n4",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "facebook",
+        "accountId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "postContentText": "={{ $('Approved').item.json.fields.Caption }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "facebookPageId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        1600
+      ],
+      "id": "8fb0920a-11e7-4c9d-8a05-69852762a4a0",
+      "name": "Facebook [BLOTATO]",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WdGVRqHkGe1sH0n4",
+          "name": "Blotato account"
+        }
+      },
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "pinterest",
+        "accountId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "postContentText": "={{ $('Approved').item.json.fields.Caption }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "pinterestBoardId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        2288
+      ],
+      "id": "84b70107-3a48-4fc6-8054-862fd0f27a6b",
+      "name": "Pinterest [BLOTATO]",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WdGVRqHkGe1sH0n4",
+          "name": "Blotato account"
+        }
+      },
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "111",
+          "mode": "list",
+          "cachedResultName": "Sabrina Ramonov 🍄",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/111"
+        },
+        "postContentText": "={{ $('Approved').item.json.fields.Caption }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Approved').item.json.fields.Overlay }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        1248
+      ],
+      "id": "404f8794-7eb8-4d81-9723-91844620dcf8",
+      "name": "Youtube [BLOTATO]",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WdGVRqHkGe1sH0n4",
+          "name": "Blotato account"
+        }
+      },
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "linkedin",
+        "accountId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "postContentText": "={{ $('Approved').item.json.fields.Caption }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        1776
+      ],
+      "id": "b8dced7b-44e1-4017-b366-07cf6fcb3efb",
+      "name": "Linkedin [BLOTATO]",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WdGVRqHkGe1sH0n4",
+          "name": "Blotato account"
+        }
+      },
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "twitter",
+        "accountId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "postContentText": "={{ $('Approved').item.json.fields.Caption }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        1936
+      ],
+      "id": "f864aefd-fa40-4f87-ae0a-03f73a36e8d1",
+      "name": "Twitter [BLOTATO]",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WdGVRqHkGe1sH0n4",
+          "name": "Blotato account"
+        }
+      },
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "tiktok",
+        "accountId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "postContentText": "={{ $('Approved').item.json.fields.Caption }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        1424
+      ],
+      "id": "0978c0bd-3ba0-4de9-b508-e6f5ab4cee5a",
+      "name": "Tiktok [BLOTATO]",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WdGVRqHkGe1sH0n4",
+          "name": "Blotato account"
+        }
+      },
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "threads",
+        "accountId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "postContentText": "={{ $('Approved').item.json.fields.Caption }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        2112
+      ],
+      "id": "cfa410eb-b796-47ed-9131-51d1c9c1ba46",
+      "name": "Threads [BLOTATO]",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WdGVRqHkGe1sH0n4",
+          "name": "Blotato account"
+        }
+      },
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "bluesky",
+        "accountId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "postContentText": "={{ $('Approved').item.json.fields.Caption }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        2480
+      ],
+      "id": "9a58f183-c881-4cc5-90fd-010bbd8f31c3",
+      "name": "Bluesky [BLOTATO]",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WdGVRqHkGe1sH0n4",
+          "name": "Blotato account"
+        }
+      },
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        1568
+      ],
+      "id": "3249f7b9-68e3-4653-8517-ee6e53b5ad4b",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.heygen.com/v2/video/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $('Setup').item.json.HeyGen_API }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"video_inputs\": [\n    {\n      \"character\": {\n        \"type\": \"avatar\",\n        \"avatar_id\": \"{{ $('Setup').item.json.Avatar_ID }}\",\n        \"avatar_style\": \"normal\",\n        \"scale\": 1.0,\n        \"offset\": {\n          \"x\": 0.15,\n          \"y\": 0.15\n        },\n        \"matting\": true\n      },\n      \"voice\": {\n        \"type\": \"text\",\n        \"input_text\": \"{{ $('Approved').item.json.fields.Script }}\",\n        \"voice_id\": \"{{ $('Setup').item.json.Voice_ID }}\",\n        \"speed\": 1.1,\n        \"pitch\": 50,\n        \"emotion\": \"Excited\"\n      },\n      \"background\": {\n        \"type\": \"video\",\n        \"url\": \"{{ $('Approved').item.json.fields.BackgroundURL }}\",\n        \"play_style\": \"loop\",\n        \"fit\": \"cover\"\n      }\n    }\n  ],\n  \"dimension\": {\n    \"width\": 720,\n    \"height\": 1280\n  },\n  \"aspect_ratio\": \"9:16\",\n  \"caption\": true,\n  \"title\": \"{{ $('Approved').item.json.fields.Overlay }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        656,
+        1456
+      ],
+      "id": "6a3c35b7-c9a6-4987-a3b2-abeaf4837d89",
+      "name": "Create Avatar Video WITH Background Video"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.heygen.com/v2/video/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $('Setup').item.json.HeyGen_API }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"video_inputs\": [\n    {\n      \"character\": {\n        \"type\": \"avatar\",\n        \"avatar_id\": \"{{ $('Setup').item.json.Avatar_ID }}\",\n        \"avatar_style\": \"normal\",\n        \"scale\": 1.0\n      },\n      \"voice\": {\n        \"type\": \"text\",\n        \"input_text\": \"{{ $('Approved').item.json.fields.Script }}\",\n        \"voice_id\": \"{{ $('Setup').item.json.Voice_ID }}\",\n        \"speed\": 1.1,\n        \"pitch\": 50,\n        \"emotion\": \"Excited\"\n      }\n    }\n  ],\n  \"dimension\": {\n    \"width\": 720,\n    \"height\": 1280\n  },\n  \"aspect_ratio\": \"9:16\",\n  \"caption\": true,\n  \"title\": \"{{ $('Approved').item.json.fields.Overlay }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        656,
+        1648
+      ],
+      "id": "f30e19b0-3af8-4806-a3af-ae80248b48dd",
+      "name": "Create Avatar Video WITHOUT Background Video"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "",
+              "leftValue": "={{ $('Get Avatar Video').item.json.data.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1504,
+        1568
+      ],
+      "id": "bd367f35-faf4-4cee-a700-9fba1bf6a1eb",
+      "name": "Check Status1"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "https://airtable.com/appv8s8dkFwTr784Y/tblJJoP42gzx0rTDR/viw2Gd0hnrZxsf2iK?blocks=hide",
+          "mode": "url"
+        },
+        "table": {
+          "__rl": true,
+          "value": "https://airtable.com/appv8s8dkFwTr784Y/tblJJoP42gzx0rTDR/viw2Gd0hnrZxsf2iK?blocks=hide",
+          "mode": "url"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Approved').item.json.id }}",
+            "ErrorLog": "={{ $('Merge1').item.json.message }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "ReelURL",
+              "displayName": "ReelURL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "BackgroundURL",
+              "displayName": "BackgroundURL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Script",
+              "displayName": "Script",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Caption",
+              "displayName": "Caption",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Overlay",
+              "displayName": "Overlay",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Approved",
+              "displayName": "Approved",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "CreatedTime",
+              "displayName": "CreatedTime",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "ModifiedTime",
+              "displayName": "ModifiedTime",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "ErrorLog",
+              "displayName": "ErrorLog",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2784,
+        1680
+      ],
+      "id": "d0069156-83f4-4d1a-86cc-0821c22e6f2c",
+      "name": "Log Error",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "LyZfccP6VaegmMiZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 9
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2560,
+        1568
+      ],
+      "id": "d92c198f-0905-4765-9106-5140d8da0572",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Your task is to rewrite an Instagram reel script, caption, and overlay without inventing a new one. You must follow the rules I give you strictly.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "HumanMessagePromptTemplate",
+              "message": "=# GIVEN INPUT:\n- Original Script : {{ $('Download IG Reel').first().json.transcript }}\n- Original Caption : {{ $('Download IG Reel').first().json.caption }}\n- Original Hashtags : {{ $('Download IG Reel').first().json.hashtags }}\n\n---\n\n# TASKS\n\nSTEP 1: Rewrite the original video script using DIFFERENT WORDS but keep the SAME TOOL, SAME TOPIC, and SAME CORE IDEA. This is a strong paraphrase task, NOT a new idea task.\n\nFollow these rules:\n- Always talk about the SAME tool or service as in the original script.\n- Do NOT invent a new tool, new product, or new context.\n- Keep the same main use case and the same type of result (for example: time saved, leads generated, better content, fewer mistakes).\n- The rewritten script should be about 30 seconds when spoken aloud. Aim for around 60–75 words in length (1500 characters maximum).\n- Strongly rephrase the script:\n  - You may change wording and sentence structure,\n  - merge or split sentences,\n  - simplify or clarify explanations,\n  - change the order of statements if the logic still makes sense.\n- Your version must NOT:\n  - copy any full sentence from the original script,\n  - reuse more than 3 consecutive words from the original, except for product names, brand names, or technical terms.\n- First sentence must create an irresistible curiosity gap to hook viewers.\n- Keep a similar sentence count and layout (for example: if the original is a list, yours must also be a list; if it is a plan, yours must also be a plan).\n- Ensure the idea is appealing to a broad audience of solopreneurs and small businesses.\n- Replace the last sentence with this CTA: Hit follow to stay up to date!\n- Never use any characters like \" or any other quotation marks.\n- Use 6th grade language: short, simple sentences and common words that are easy to understand.\n- No emojis. No hashtags in the script.\n\nYour final output should be in monologue style avatar script, following this example. Capitalization and punctuation instruct the avatar how to speak, so study the following example and emulate its structure, capitalization, and punctuation. Never use em dashes, do not be cringe.\n\n<example>\nEVERYONE thought seniors would HATE talking to AI, but they're WRONG! Seniors are now trusting AI to check their blood pressure AND it's WORKING! This study tested voice AI agents helping two thousand seniors report blood pressure over the phone, and here's what happened: AI reached 85% of the people, 60% followed instructions and gave an accurate reading in English or Spanish, if anything was off like dizziness or chest pain, AI escalated to a real nurse, and the voice AI agents raised quality scores from 1 star to 4 stars AND AI cut costs by almost 90%. People were super happy, 9 out of 10 gave it high satisfaction scores,  I love this use case, healthcare needs A LOT OF help!\n</example>\n\nYour goal is to create a fresh, natural sounding paraphrase, not a minor edit. If your version looks like the original with only a few words changed, it is incorrect.\n\n---\n\nSTEP 2: Rewrite the caption text using the SAME topic and SAME tool.\n\nFollow these rules:\n- Keep the same structure and overall tone as the Original Caption.\n- Always talk about the same tool or service, do NOT switch to a different tool.\n- Use the Original Hashtags but put a space between each hashtag. Use a maximum of 5 hashtags.\n- Caption must be SEO optimized for AI automation and workflow automation for solopreneurs and small businesses (maximum 500 characters).\n- Use 6th grade language.\n- No emojis.\n\n---\n\nSTEP 3: Write 1 viral overlay sentence summarizing the content.\n\nFollow these rules:\n- Maximum 8 words.\n- Use 6th grade language.\n- Balanced, neutral perspective.\n- No emojis.\n- No punctuation except ? or !.\n\n---\n\nSTEP 4: Create concise instructions for the VideoAgent (HeyGen or similar) to edit the video.\n\nFollow these rules:\n- Total video length: 30–40 seconds.\n- Change the visual frame every 2–3 seconds.\n- Use a mix of:\n  - talking head avatar shots,\n  - close-ups of key phrases as text on screen,\n  - fast screen recordings or B-roll that match the script (for example n8n workflow view, dashboards, email inbox, timelines),\n  - simple transitions or jump cuts.\n- Define a clear structure with four parts:\n  1) Hook visual for the first 2–3 seconds,\n  2) Avatar explains the core idea,\n  3) Screen or B-roll shows the workflow or result,\n  4) Avatar returns with the final CTA line.\n- Describe each segment in 1 short sentence so a video agent or editor can follow it easily.\n- Use 6th grade language.\n- Return these instructions as one short paragraph in plain text, no bullet points, no markdown, no emojis.\n\n---\n\n# OUTPUT FORMAT EXAMPLE (DO NOT return any explanations. Only return the rewritten sections. NEVER include intermediate thoughts, notes, or formatting.) :\n- Script : [REWRITTEN SCRIPT]\n- Caption : [REWRITTEN CAPTION]\n- Overlay : [OVERLAY]\n- VideoAgent : [INSTRUCTIONS FOR VIDEOAGENT]"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -720,
+        1488
+      ],
+      "id": "254751d8-c199-46ca-9acb-aee852ea1fd8",
+      "name": "Generate Script, Caption, Overlay"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        1648
+      ],
+      "id": "930b381a-93dc-4676-9092-1565487b504d",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "sPJtW5qy1I4LxcmN",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Setup 3\n1. Open each node\n2. Select your social account\n3. Deactivate platforms you don't need\n3. 👉 **You don't need to do anything else!**",
+        "height": 176,
+        "width": 320,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        816
+      ],
+      "id": "c613a1a9-7398-419a-b701-33e055bad315",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "# Error Report\n\n👉 View run logs and results.\n\n👉 API Dashboard:\n https://my.blotato.com/api-dashboard",
+        "height": 192,
+        "width": 288,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2592,
+        2016
+      ],
+      "typeVersion": 1,
+      "id": "06c4dee7-a0a3-4b22-9924-ae21bcbf3da2",
+      "name": "Sticky Note18"
+    },
+    {
+      "parameters": {
+        "content": "## Troubleshooting Checklist\n- OpenAI API account must have billing funded\n- Update prompt to match your niche / industry",
+        "height": 128,
+        "width": 544,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -848,
+        1808
+      ],
+      "typeVersion": 1,
+      "id": "02ecbb8c-84a9-4f2f-b96a-0c92062c4554",
+      "name": "Sticky Note15"
+    },
+    {
+      "parameters": {
+        "content": "# Platform Specific Notes\n\n## Tiktok\nYou can post images, videos, and slideshows. Your Tiktok account must be warmed up before using Blotato, otherwise you'll get low views. [Follow this warm up guide](https://help.blotato.com/platforms/tiktok/brand-new-accounts). \n\nCheck out best practices and troubleshooting FAQs:\nhttps://help.blotato.com/platforms/tiktok\n\n## Linkedin\nYou can post text, images, videos, and PDF carousels. Check out best practices and troubleshooting FAQs:\nhttps://help.blotato.com/platforms/linkedin\n\n## Facebook\nYou can post text, images, regular videos, and reels. Check out best practices and troubleshooting FAQs\nhttps://help.blotato.com/platforms/facebook\n\n## Instagram\nYou can post images, reels, stories, and slideshows. Check out best practices and troubleshooting FAQs:\nhttps://help.blotato.com/platforms/instagram\n\n## Twitter\nYou can post text, images, and videos. You can post a long-form thread by clicking \"Show Advanced Settings\". Check out best practices and troubleshooting FAQs:\nhttps://help.blotato.com/platforms/twitter\n\n## Threads\nYou can post text, images, and videos. You can post a long-form thread by clicking \"Show Advanced Settings\". Check out best practices and troubleshooting FAQs:\nhttps://help.blotato.com/platforms/threads\n\n## Bluesky\nYou can post text, images, and videos. You can post a long-form thread by clicking \"Show Advanced Settings\". Check out best practices and troubleshooting FAQs:\nhttps://help.blotato.com/platforms/bluesky\n\n## Youtube\nYou can post Youtube shorts and long-form videos. You don't need to do anything. Youtube automatically posts Shorts if your video is <2 minutes and 9:16 aspect ratio.\n\nBrand new Youtube accounts are limited to a few posts per day via API. You can still upload manually through Youtube website. This restriction is directly from Youtube and is gradually lifted as you post consistently.\n\nCheck out best practices and troubleshooting FAQs:\nhttps://help.blotato.com/platforms/youtube\n\n## Pinterest\nYou can post image and video pins. You must warm up your Pinterest account by posting a few pins per day, gradually ramping up.\n\nHow to Get Your Pinterest Board ID:\nGo to Blotato, create a Pinterest post, click Publish, and you'll see your board IDs. Copy board ID to here.\n\nCheck out best practices and troubleshooting FAQs:\nhttps://help.blotato.com/platforms/pinterest\n\n## Need More Help?\n\nLog into Blotato.com\nClick support button in bottom right corner.\nSabrina Ramonov🍄 replies within 24 hours most weekdays.",
+        "height": 1568,
+        "width": 736,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3120,
+        464
+      ],
+      "id": "a0beba4f-3091-4315-b328-386a5f4effbf",
+      "name": "Sticky Note25"
+    },
+    {
+      "parameters": {
+        "content": "# Setup\n\n* Ensure you have \"Verified Community Nodes\" enabled in your n8n Admin Panel. Then, install \"Blotato\" and \"Apify\" verified community node.\n* **[Airtable](https://airtable.com/)**\nCreate a free account, then visit the [Personal Access Token Page](https://airtable.com/create/tokens) and create a new key (make sure to add `data.records:read`, `data.records:write`, `schema.bases:read` in Scopes and add your base in Access).\nThen create Airtable credential.\nClone [this Airtable Database](https://airtable.com/appKGAkMPhWAhL9dF/shriczYSic1SRJzU2).\nCopy your newly made Airtable Database URL and paste it in both Airtable Triggers under `Base URL` and `Table URL`.\n* **[Blotato](https://blotato.com)**\n  Sign up on Blotato, then go to [Dashboard → API Keys](https://my.blotato.com/settings/api) to create your key. Then create Blotato credential.\n* **[Apify](https://apify.com)**\n  Create a free account, then visit [Account → Integrations → API Tokens](https://console.apify.com/settings/integrations) to generate your token. Then create Apify credential.\n* **[OpenAI](https://platform.openai.com/)**\n  Create a free account, then go to the [API Keys page](https://platform.openai.com/api-keys) and create a new key. Then create OpenAI credential.\n* **[HeyGen_API](https://www.heygen.com)**\n  Sign up and visit the [API access page](https://app.heygen.com/settings?from=&nav=Subscriptions%20%26%20API) to request an API key. Then paste the generated API Key under `HeyGen_API` in the Setup Node.\n* **[Avatar_ID](https://www.heygen.com)**\n  After creating/choosing an avatar in HeyGen, go to **Avatars** in the dashboard → copy the avatar ID from the developer panel. Then paste the Avatar ID under `Avatar_ID` in the Setup Node.\n* **[Voice_ID](https://www.heygen.com)**\n  In the HeyGen **Voices** section, select your desired voice and copy its ID from the developer panel or API docs. Then paste the Voice ID under `Voice_ID` in the Setup Node.\n* Follow the 3 setup instruction in BROWN sticky notes in this template.\n* If you want a background image/video behind your avatar, also add a publicly accessible link to the Background Video on Airtable Database in the field `BackgroundURL`. I only recommend doing this AFTER the full workflow is operational.\n\n## Tips and Tricks\n\n* While testing: enable only 1 social platform, and deactivate the rest for testing purposes. Update the AI agent node’s prompt to return a 5-second script, rather than 30 seconds, to reduce the processing duration.\n* Go to Heygen and check that your avatar video is being processed.\n* After the workflow finishes, check your social media account for the final post.\n* If successful, then enable another social media node, and continue testing.\n",
+        "height": 1008,
+        "width": 928,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -192,
+        -656
+      ],
+      "typeVersion": 1,
+      "id": "c495677d-2666-4a09-ba50-933f354929d8",
+      "name": "Sticky Note31"
+    },
+    {
+      "parameters": {
+        "content": "# 2. Create AI Clone Video Using HeyGen\n\n\n- This requires HeyGen API plan (paid); the free plan is insufficient: https://www.heygen.com/api-pricing\n- If you have a long script, you may need to increase the WAIT time.\n- You can use a custom Elevenlabs voice by integrating Elevenlabs within HeyGen web app.\n- Tutorial on how to create a high-quality avatar and voice clone: https://youtu.be/_jogmHuuKXk\n- If you want a background image/video behind your avatar, also add a publicly accessible link to the Background Video on Airtable Database in the field `BackgroundURL`.",
+        "height": 956,
+        "width": 1884,
+        "color": 3
+      },
+      "id": "770bee1a-7fd5-4d1f-92f5-4d0f77691e26",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        1040
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "# Setup 1\n1. Select OpenAI credential\n2. Select Apify credential\n3. Select Blotato credential\n4. Select Airtable credential\n5. Paste created database URL in both Airtable Triggers under `Base URL` and `Table URL`.",
+        "height": 208,
+        "width": 368,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1696,
+        1232
+      ],
+      "id": "71dee03d-726f-4efe-a883-080a2e235b23",
+      "name": "Sticky Note43"
+    },
+    {
+      "parameters": {
+        "content": "# 3. Publish Everywhere Using [Blotato](https://www.blotato.com/)\n\n## IMPORTANT\nDo not post the same image/video over and over again, otherwise it will be flagged as spam. Make sure to disclose AI generated content if you're using avatars.\n\n👉  **Blotato API Docs**: https://help.blotato.com/api\n✅  **Troubleshoot Errors**: https://my.blotato.com/api-dashboard\n📷  **Media Requirements**: https://help.blotato.com/api/media\n🛠️  **Contact help**: log into blotato > click support button in bottom right corner",
+        "height": 2236,
+        "width": 1068,
+        "color": 4
+      },
+      "id": "c349ca08-ead6-4b58-a0c3-c0e385619a29",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1984,
+        464
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "# Setup 2\n\nFill out \"Setup\" node",
+        "height": 116,
+        "width": 182,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        1392
+      ],
+      "id": "f20c9fb2-0ce0-4822-91e9-d6343b2e648f",
+      "name": "Sticky Note44"
+    },
+    {
+      "parameters": {
+        "content": "## Troubleshooting Checklist\n- HeyGen API paid plan\n- make sure you copied your avatar ID correctly, not the group avatar ID\n- If your script is long, it takes more time for your video to finish",
+        "width": 320,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1184,
+        1792
+      ],
+      "typeVersion": 1,
+      "id": "8e9af6c0-6f9c-4ac5-9cb9-fae7d6907a75",
+      "name": "Sticky Note45"
+    },
+    {
+      "parameters": {
+        "content": "# FULL TUTORIAL\n\n## Tutorial\n\nhttps://help.blotato.com/api/templates/7-clone-viral-reels-with-ai-avatar\n\n## Description\n\nThis fully automated AI Avatar Reel Repurposing system lets you take any Instagram Reel and instantly transform it into your own branded AI avatar video, WITHOUT having to film or edit yourself. It combines content analysis, script rewriting, and HeyGen AI avatars to download reels, rewrite scripts and captions into a short 30-second format, regenerate the video with your chosen avatar and voice, and automatically post across every major social media platform including Instagram, TikTok, YouTube, Facebook, LinkedIn, Pinterest, Twitter/X, and Threads. Everything runs end-to-end in the background, so you only paste a link, and the system handles downloading, rewriting, recording, and publishing your content every single day.\n\n## Overview\n\n&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;**1. Trigger: Airtable Input**\n* Paste the Instagram Reel link into the `ReelURL` column (optional: add a `BackgroundURL`).\n\n**2. Reel Processing**\n- Transcribe the Reel audio\n- Rewrite into ~30 seconds of spoken text\n- Generate SEO-optimized caption\n- Create a viral overlay sentence for attention, that can be used as the title\n\n**3. Trigger 2: Human Approval**\n- Edit or approve the Script, Caption, and Overlay in Airtable\n- Check the `Approved` box to confirm content is ready\n\n**4. Create Avatar Video**\n- Call Heygen API (requires paid API plan), specifying your avatar ID and voice ID\n- Create avatar video, optionally passing in an image/video background if you have a green screen avatar\n\n**5. Get Video**\n- Wait awhile, then fetch completed avatar video\n- Upload final version to Blotato\n\n**6. Publish to Social Media**\n- Connect Blotato to your social accounts\n- Choose your social accounts\n- Either post immediately or schedule for later\n",
+        "height": 1008,
+        "width": 864,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1152,
+        -656
+      ],
+      "typeVersion": 1,
+      "id": "38ad7256-c4fa-40aa-8fdc-bb3f4a4fd05c",
+      "name": "Sticky Note20"
+    },
+    {
+      "parameters": {
+        "content": "## Troubleshooting Checklist\nSometimes the Apify Scraper fails, let it loop to try again (usually works 2nd time)",
+        "height": 128,
+        "width": 384,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1408,
+        1808
+      ],
+      "typeVersion": 1,
+      "id": "ffa76977-1314-4ef9-a841-eeb5235a8fd7",
+      "name": "Sticky Note16"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "https://airtable.com/appv8s8dkFwTr784Y/tblJJoP42gzx0rTDR/viw2Gd0hnrZxsf2iK?blocks=hide",
+          "mode": "url"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "https://airtable.com/appv8s8dkFwTr784Y/tblJJoP42gzx0rTDR/viw2Gd0hnrZxsf2iK?blocks=hide",
+          "mode": "url"
+        },
+        "triggerField": "ModifiedTime",
+        "additionalFields": {
+          "viewId": "Approved"
+        }
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        1568
+      ],
+      "id": "86c46fb2-d5e3-4b95-b580-f9c94b4501ec",
+      "name": "Approved",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "5dXHFkkH8Qulbpam",
+          "name": "Airtable account 4"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "https://airtable.com/appv8s8dkFwTr784Y/tblJJoP42gzx0rTDR/viw2Gd0hnrZxsf2iK?blocks=hide",
+          "mode": "url"
+        },
+        "table": {
+          "__rl": true,
+          "value": "https://airtable.com/appv8s8dkFwTr784Y/tblJJoP42gzx0rTDR/viw2Gd0hnrZxsf2iK?blocks=hide",
+          "mode": "url"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Script": "={{ $('Generate Script, Caption, Overlay').item.json.output.Script }}",
+            "Caption": "={{ $('Generate Script, Caption, Overlay').item.json.output.Caption }}",
+            "Overlay": "={{ $('Generate Script, Caption, Overlay').item.json.output.Overlay }}",
+            "id": "={{ $('New Reel URL').item.json.id }}",
+            "Approved": false
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "ReelURL",
+              "displayName": "ReelURL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "BackgroundURL",
+              "displayName": "BackgroundURL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Script",
+              "displayName": "Script",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Caption",
+              "displayName": "Caption",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Overlay",
+              "displayName": "Overlay",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Approved",
+              "displayName": "Approved",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "CreatedTime",
+              "displayName": "CreatedTime",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "ModifiedTime",
+              "displayName": "ModifiedTime",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "ErrorLog",
+              "displayName": "ErrorLog",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -304,
+        1488
+      ],
+      "id": "2ae166a8-3d66-46ad-a889-a89d4c4064c8",
+      "name": "Insert Draft",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "5dXHFkkH8Qulbpam",
+          "name": "Airtable account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "value": "3C7L8IMQOkq3isV2Y",
+          "mode": "list",
+          "cachedResultName": "Instagram AI Transcript Extractor (sian.agency/instagram-ai-transcript-extractor)",
+          "cachedResultUrl": "https://console.apify.com/actors/3C7L8IMQOkq3isV2Y/input"
+        },
+        "customBody": "={\n    \"fastProcessing\": false,\n    \"instagramUrl\": \"{{ $('New Reel URL').item.json.fields.ReelURL }}\"\n}",
+        "memory": 4096
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        -1440,
+        1504
+      ],
+      "id": "c8a71698-fdf8-4a06-8f9a-d21f0db6b0b1",
+      "name": "Download IG Reel",
+      "retryOnFail": false,
+      "credentials": {
+        "apifyApi": {
+          "id": "z9u8cUNv6xjYXAuw",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "=https://airtable.com/appv8s8dkFwTr784Y/tblJJoP42gzx0rTDR/viw2Gd0hnrZxsf2iK?blocks=hide",
+          "mode": "url"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "https://airtable.com/appv8s8dkFwTr784Y/tblJJoP42gzx0rTDR/viw2Gd0hnrZxsf2iK?blocks=hide",
+          "mode": "url"
+        },
+        "triggerField": "CreatedTime",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1664,
+        1504
+      ],
+      "id": "e992223f-2e6d-4605-8bbf-79da0ab2a633",
+      "name": "New Reel URL",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "5dXHFkkH8Qulbpam",
+          "name": "Airtable account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1088,
+        1568
+      ],
+      "id": "7f153b4d-761d-47b1-8324-13d59c51da25",
+      "name": "Wait for Avatar Video",
+      "webhookId": "aad4a4b2-0dd0-4ee6-a997-0996414e5a6d",
+      "alwaysOutputData": false
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Setup": {
+      "main": [
+        [
+          {
+            "node": "If Background",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Background": {
+      "main": [
+        [
+          {
+            "node": "Create Avatar Video WITH Background Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Avatar Video WITHOUT Background Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Generate Script, Caption, Overlay",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Download IG Reel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Avatar Video": {
+      "main": [
+        [
+          {
+            "node": "Check Status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Status": {
+      "main": [
+        [
+          {
+            "node": "Generate Script, Caption, Overlay",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Wait for Avatar Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload media": {
+      "main": [
+        [
+          {
+            "node": "Instagram [BLOTATO]",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Youtube [BLOTATO]",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tiktok [BLOTATO]",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Facebook [BLOTATO]",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Linkedin [BLOTATO]",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pinterest [BLOTATO]",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Twitter [BLOTATO]",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Bluesky [BLOTATO]",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Threads [BLOTATO]",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Avatar Video WITH Background Video": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Avatar Video WITHOUT Background Video": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Check Status1": {
+      "main": [
+        [
+          {
+            "node": "Upload media",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for Avatar Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bluesky [BLOTATO]": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 8
+          }
+        ]
+      ]
+    },
+    "Instagram [BLOTATO]": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Youtube [BLOTATO]": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Tiktok [BLOTATO]": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Facebook [BLOTATO]": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Linkedin [BLOTATO]": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Threads [BLOTATO]": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Pinterest [BLOTATO]": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    },
+    "Twitter [BLOTATO]": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 7
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Script, Caption, Overlay": {
+      "main": [
+        [
+          {
+            "node": "Insert Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Script, Caption, Overlay",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved": {
+      "main": [
+        [
+          {
+            "node": "Setup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download IG Reel": {
+      "main": [
+        [
+          {
+            "node": "Check Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Reel URL": {
+      "main": [
+        [
+          {
+            "node": "Download IG Reel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Avatar Video": {
+      "main": [
+        [
+          {
+            "node": "Get Avatar Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "e6uLHqxBDNcZzkvi"
+  },
+  "versionId": "755e2014-e1bc-458f-ad54-cf27b2c23f0b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "34db67d692dd43c74befec236c48ecfd27728acfc935aa842e94c240bc0a8563"
+  },
+  "id": "e6uLHqxBDNcZzkvi",
+  "tags": []
+}
